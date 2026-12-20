@@ -1,0 +1,30 @@
+# تشغيل كامل محلياً (app + Postgres) بأمر واحد:
+#   docker compose up --build
+# الشات على http://localhost:8000/ ولوحة المشرف على /review
+services:
+  app:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      DATABASE_URL: postgresql://shop:shop@db:5432/shop
+      REVIEWER_KEY: ${REVIEWER_KEY:-change-me}
+      APPROVAL_SECRET: ${APPROVAL_SECRET:-change-me-too}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shop
+      POSTGRES_DB: shop
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop -d shop"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+volumes:
+  pgdata:

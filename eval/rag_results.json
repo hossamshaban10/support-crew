@@ -1,0 +1,228 @@
+{
+  "cases": 70,
+  "answerable": 51,
+  "current_threshold": 0.45,
+  "current": {
+    "threshold": 0.45,
+    "tp": 47,
+    "fp": 3,
+    "fn": 4,
+    "tn": 16,
+    "precision": 0.94,
+    "recall": 0.922,
+    "f1": 0.931,
+    "hit_at_1": "42/47"
+  },
+  "sweep": [
+    {
+      "threshold": 0.25,
+      "tp": 50,
+      "fp": 11,
+      "fn": 1,
+      "tn": 8,
+      "precision": 0.82,
+      "recall": 0.98,
+      "f1": 0.893,
+      "hit_at_1": "42/50"
+    },
+    {
+      "threshold": 0.3,
+      "tp": 50,
+      "fp": 8,
+      "fn": 1,
+      "tn": 11,
+      "precision": 0.862,
+      "recall": 0.98,
+      "f1": 0.917,
+      "hit_at_1": "42/50"
+    },
+    {
+      "threshold": 0.35,
+      "tp": 50,
+      "fp": 6,
+      "fn": 1,
+      "tn": 13,
+      "precision": 0.893,
+      "recall": 0.98,
+      "f1": 0.935,
+      "hit_at_1": "42/50"
+    },
+    {
+      "threshold": 0.4,
+      "tp": 50,
+      "fp": 6,
+      "fn": 1,
+      "tn": 13,
+      "precision": 0.893,
+      "recall": 0.98,
+      "f1": 0.935,
+      "hit_at_1": "42/50"
+    },
+    {
+      "threshold": 0.45,
+      "tp": 47,
+      "fp": 3,
+      "fn": 4,
+      "tn": 16,
+      "precision": 0.94,
+      "recall": 0.922,
+      "f1": 0.931,
+      "hit_at_1": "42/47"
+    },
+    {
+      "threshold": 0.5,
+      "tp": 43,
+      "fp": 2,
+      "fn": 8,
+      "tn": 17,
+      "precision": 0.956,
+      "recall": 0.843,
+      "f1": 0.896,
+      "hit_at_1": "39/43"
+    },
+    {
+      "threshold": 0.55,
+      "tp": 39,
+      "fp": 2,
+      "fn": 12,
+      "tn": 17,
+      "precision": 0.951,
+      "recall": 0.765,
+      "f1": 0.848,
+      "hit_at_1": "35/39"
+    },
+    {
+      "threshold": 0.6,
+      "tp": 39,
+      "fp": 2,
+      "fn": 12,
+      "tn": 17,
+      "precision": 0.951,
+      "recall": 0.765,
+      "f1": 0.848,
+      "hit_at_1": "35/39"
+    },
+    {
+      "threshold": 0.65,
+      "tp": 37,
+      "fp": 2,
+      "fn": 14,
+      "tn": 17,
+      "precision": 0.949,
+      "recall": 0.725,
+      "f1": 0.822,
+      "hit_at_1": "34/37"
+    }
+  ],
+  "best_threshold": 0.35,
+  "misses": [
+    {
+      "q": "بتشحنوا مع مين",
+      "score": 0.4459,
+      "predicted": false,
+      "truth": true,
+      "chunk": "shipping:67",
+      "expected": "shipping:61",
+      "chunk_ok": false
+    },
+    {
+      "q": "مدة الإرجاع كام",
+      "score": 0.8848,
+      "predicted": true,
+      "truth": true,
+      "chunk": "returns:52",
+      "expected": "returns:44",
+      "chunk_ok": false
+    },
+    {
+      "q": "إيه اللي مبيترجعش",
+      "score": 0.4266,
+      "predicted": false,
+      "truth": true,
+      "chunk": "returns:53",
+      "expected": "returns:46",
+      "chunk_ok": false
+    },
+    {
+      "q": "الفلوس بترجع إمتى",
+      "score": 0.8406,
+      "predicted": true,
+      "truth": true,
+      "chunk": "cancellation:15",
+      "expected": "returns:47",
+      "chunk_ok": false
+    },
+    {
+      "q": "أرجع بعد المدة",
+      "score": 0.8272,
+      "predicted": true,
+      "truth": true,
+      "chunk": "returns:44",
+      "expected": "returns:52",
+      "chunk_ok": false
+    },
+    {
+      "q": "أرجع جزء من الأوردر",
+      "score": 0.642,
+      "predicted": true,
+      "truth": true,
+      "chunk": "cancellation:16",
+      "expected": "returns:53",
+      "chunk_ok": false
+    },
+    {
+      "q": "طرق الدفع المتاحة",
+      "score": 0.4991,
+      "predicted": true,
+      "truth": true,
+      "chunk": "payment:21",
+      "expected": "payment:18",
+      "chunk_ok": false
+    },
+    {
+      "q": "ينفع أجمع عرضين",
+      "score": 0.0566,
+      "predicted": false,
+      "truth": true,
+      "chunk": "warranty:79",
+      "expected": "promotions:38",
+      "chunk_ok": false
+    },
+    {
+      "q": "أعدل الأوردر",
+      "score": 0.4151,
+      "predicted": false,
+      "truth": true,
+      "chunk": "shipping:64",
+      "expected": "cancellation:12",
+      "chunk_ok": false
+    },
+    {
+      "q": "بتعملوا توصيل في نفس اليوم",
+      "score": 0.4829,
+      "predicted": true,
+      "truth": false,
+      "chunk": "shipping:56",
+      "expected": null,
+      "chunk_ok": false
+    },
+    {
+      "q": "اللون المتاح إيه",
+      "score": 0.8393,
+      "predicted": true,
+      "truth": false,
+      "chunk": "returns:49",
+      "expected": null,
+      "chunk_ok": false
+    },
+    {
+      "q": "بتقبلوا دفع عند الاستلام في السودان",
+      "score": 0.6828,
+      "predicted": true,
+      "truth": false,
+      "chunk": "payment:21",
+      "expected": null,
+      "chunk_ok": false
+    }
+  ]
+}

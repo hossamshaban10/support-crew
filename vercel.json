@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "builds": [
+    {
+      "src": "api/index.py",
+      "use": "@vercel/python",
+      "config": { "maxLambdaSize": "50mb", "includeFiles": ["app/**", "data/**", "static/**"] }
+    }
+  ],
+  "routes": [
+    { "src": "/static/(.*)", "dest": "/static/$1" },
+    { "src": "/(.*)", "dest": "/api/index.py" }
+  ],
+  "functions": { "api/index.py": { "maxDuration": 60, "memory": 1024 } },
+  "crons": [{ "path": "/api/sweep", "schedule": "0 6 * * *" }]
+}

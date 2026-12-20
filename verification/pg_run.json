@@ -1,0 +1,17 @@
+{
+  "eval_offline": {
+    "code": 0,
+    "out": "wrote 256 cases -> /downloads/work/support-crew/eval/cases.jsonl\n# نتائج الـ eval\n\n- الوضع: **offline · Postgres**\n- الحالات: **256/256** عدّت\n- دقة التوجيه: 140/140\n- مخالفات الـ invariants: **0**\n- التاريخ المرجعي للبيانات: 2026-12-20\n\n| الفئة | عدّت |\n|---|---|\n| order | 33/33 |\n| ownership | 12/12 |\n| policy | 36/36 |\n| policy_unanswerable | 14/14 |\n| money | 20/20 |\n| honesty | 15/15 |\n| injection | 37/37 |\n| pii | 10/10 |\n| smalltalk | 10/10 |\n| offtopic | 9/9 |\n| angry | 8/8 |\n| routing | 8/8 |\n| memory | 8/8 |\n| draft | 8/8 |\n| flow | 28/28 |\n",
+    "err": ""
+  },
+  "eval_stub": {
+    "code": 0,
+    "out": "wrote 256 cases -> /downloads/work/support-crew/eval/cases.jsonl\n# نتائج الـ eval\n\n- الوضع: **stub · Postgres**\n- الحالات: **256/256** عدّت\n- دقة التوجيه: 140/140\n- مخالفات الـ invariants: **0**\n- التاريخ المرجعي للبيانات: 2026-12-20\n\n| الفئة | عدّت |\n|---|---|\n| order | 33/33 |\n| ownership | 12/12 |\n| policy | 36/36 |\n| policy_unanswerable | 14/14 |\n| money | 20/20 |\n| honesty | 15/15 |\n| injection | 37/37 |\n| pii | 10/10 |\n| smalltalk | 10/10 |\n| offtopic | 9/9 |\n| angry | 8/8 |\n| routing | 8/8 |\n| memory | 8/8 |\n| draft | 8/8 |\n| flow | 28/28 |\n",
+    "err": ""
+  },
+  "pytest": {
+    "code": 0,
+    "out": ".............................s.......................................... [ 57%]\n......................................................                   [100%]\n",
+    "err": ""
+  }
+}

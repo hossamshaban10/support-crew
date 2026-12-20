@@ -1,0 +1,22 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements-dev.txt
+      - name: lint (no hardcoded replies)
+        run: python eval/lint_replies.py
+      - name: unit tests
+        run: python -m pytest -q
+      - name: eval (offline, must be 100%)
+        run: python -m eval.run_eval --min-pass 1.0
+      - name: eval (stub model path)
+        run: LLM_PROVIDER=stub python -m eval.run_eval --min-pass 1.0 --json-out eval/results_stub.json --md-out eval/RESULTS_stub.md
+      - name: rag eval
+        run: python -m eval.run_rag_eval
+      - name: dynamic replies
+        run: LLM_PROVIDER=stub python -m eval.dynamic_check

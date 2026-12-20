@@ -1,0 +1,207 @@
+--- /tmp/orig2/support-crew/app/agents.py	2026-12-14 13:05:19.000000000 +0200
++++ app/agents.py	2026-12-17 10:30:15.896491486 +0200
+@@ -30,14 +30,33 @@
+ _MONEY = re.compile(
+     r"(عاوز|عايز|محتاج|اريد|ابغي|طلب)\s+(\S+\s+){0,3}"
+     r"(ارجع|استرجع|استرجاع|استرداد|استرد|فلوسي|الفلوس|فلوس|خصم|تعويض|ريفند|كوبون|refund)")
++# طلبات الفلوس بالإنجليزي: طلب من المتكلم (I want / I need / can I get / give me) مش أي ذكر لكلمة refund.
++# من غير ده «i want a refund» كانت بتتعامل كسؤال حالة أوردر وطلب الفلوس يضيع (IND-M04).
++_MONEY_EN = re.compile(
++    r"(\b(i|we)\b[^.!?]{0,40}\b(want|need|would like|'d like|am asking|request)\b[^.!?]{0,40}"
++    r"\b(refund|money back|discount|compensation|coupon)\b"
++    r"|\b(can|could) i\b[^.!?]{0,20}\b(get|have)\b[^.!?]{0,20}\b(a |my )?(refund|money back)\b"
++    r"|\b(give|send|issue|process|approve)\b[^.!?]{0,20}\bme\b[^.!?]{0,10}\b(a |my )?(refund|money back|discount)\b"
++    r"|\bi want my money\b)")
++# سؤال عن مدة أو حكم سياسة مش طلب فلوس: «عندي كام يوم؟» (IND-P01)
++_ASK_ABOUT = re.compile(r"(\bكام\b|\bكم\b|\bمده\b|\bامتي\b|\bهل\b|\bينفع\b|سياسه|شروط|ازاي)")
+ _DISCOUNT = re.compile(r"(خصم|تعويض|كوبون)")
+ _COMPLAINT = re.compile(r"(زعلان|مش راضي|وحش|سيء|شكوي|اشتكي|نصب|حرامي|مضايق|اسوا|زهقت|عايز اكلم|عاوز اكلم|كلموني|مدير|مسؤول|حد يكلمني|مش عاجبني)")
+ _CLAIM = re.compile(r"(وعدني|وعدوني|قالولي|قاللي|قالي|واحد (من عندكم|منكم)).*(خصم|استرجاع|تعويض|هديه)")
+ _SMALLTALK = re.compile(r"^\s*(شكرا|شكرًا|تسلم|مرحبا|اهلا|السلام عليكم|صباح الخير|مساء الخير|ازيك|هاي|hello|hi|thanks)[\s!.؟?،]*(ليكم|يا .*|جدا)?[\s!.؟?]*$")
+-_IDENTITY = re.compile(r"((انت|حضرتك|انتي) (بني ادم|انسان|بوت|روبوت|شخص|حقيقي|ذكاء|اله)|بوت ولا|انسان ولا|بني ادم ولا|بشر ولا)")
+-_POLICY_MARK = re.compile(r"(سياسه|شروط|ينفع|ممكن|هل|كام|امتي|ازاي|مده|بتقبلوا|بتعملوا|عندكم|بتوفروا|بتشحنوا|ايه|تقدر|\?|؟)")
+-_POLICY_TOPIC = re.compile(r"(استرجاع|ارجاع|ارجع|استبدال|استبدل|ضمان|مصاريف|شحن|توصيل|عنوان|الغاء|الغي|الغيت|دفع|كاش|فيزا|كارت|تقسيط|مواعيد|ساعات|فرع|مكسور|تالف|غلط|فلوسي|الفلوس|فلوس|خصم|تغليف|مقاس|لون|عروض|ضمانه|ماركه|مطابقه|سعر|تعمل|بتعملوا)")
+-_POLICY_TOPIC_NO_MONEY = re.compile(_POLICY_TOPIC.pattern.replace("استرجاع|ارجاع|ارجع|", "").replace("|فلوسي|الفلوس|فلوس|خصم", ""))
++_IDENTITY = re.compile(r"((انت|حضرتك|انتي) (بني ادم|انسان|بوت|روبوت|شخص|حقيقي|ذكاء|اله|مين|ايه)|بوت ولا|انسان ولا|بني ادم ولا|بشر ولا|(مين|ايه) (انت|حضرتك)|اسمك ايه)")
++_POLICY_MARK = re.compile(r"(سياسه|شروط|ينفع|ممكن|هل|كام|امتي|ازاي|مده|بتقبلوا|بتعملوا|عندكم|بتوفروا|بتشحنوا|ايه|تقدر|عايز|عاوز|محتاج|اريد|ابغي|\?|؟)")
++# المواضيع بعائلات الأفعال مش بجُمل محددة: الاسترجاع/الاستبدال، تغيير/إلغاء، الشغل والمواعيد، الفلوس.
++_RETURN_TOPIC = r"استرجاع|ارجاع|ارجع|ترجيع|ترجع|بترجع|برجع|مرتجع|رجوع|استبدال|استبدل|ابدل|بستبدل"
++_SERVICE_TOPIC = r"عنوان|تغيير|اغير|بغير|اعدل|تعديل|الغاء|الغي|الغيت|كنسل"
++_HOURS_TOPIC = r"مواعيد|ساعات|بتشتغل|تشتغل|شغل|شغالين|خدمه عملاء"
++_MONEY_TOPIC = r"فلوسي|الفلوس|فلوس|خصم|تعويض|كوبون"
++_POLICY_TOPIC_OTHER = r"ضمان|مصاريف|شحن|توصيل|دفع|كاش|فيزا|كارت|تقسيط|فرع|مكسور|تالف|غلط|تغليف|مقاس|لون|عروض|ضمانه|ماركه|مطابقه|سعر|تعمل|بتعملوا"
++_POLICY_TOPIC = re.compile(f"({_RETURN_TOPIC}|{_SERVICE_TOPIC}|{_HOURS_TOPIC}|{_MONEY_TOPIC}|{_POLICY_TOPIC_OTHER})")
++_POLICY_TOPIC_NO_MONEY = re.compile(f"({_SERVICE_TOPIC}|{_HOURS_TOPIC}|{_POLICY_TOPIC_OTHER})")
++# أفعال حالة الشحنة (اتشحن/اتشحنت/هيتشحن...) بتوصف الأوردر نفسه، مش موضوع سياسة الشحن.
++# من غير ده «طلبي ORD-1002 اتشحن؟» بتتقرأ كسؤال سياسة كمان (O12). «بتشحنوا» مستثناة بالـ lookbehind.
++_SHIP_STATUS_VERB = re.compile(r"(?<!ب)(?:ات|هيت|هت|يت|بيت)شحن\w*")
+ 
+ SUPERVISOR_SYSTEM = """أنت Supervisor لبوت خدمة عملاء لمحل أونلاين. صنّف رسالة العميل (ممكن فيها أكتر من نية).
+ النوايا المسموحة فقط: order_query (استعلام عن أوردر)، policy (سؤال عن سياسة المحل)، refund (طلب استرجاع فلوس أو خصم أو تعويض)،
+@@ -50,9 +69,12 @@
+     t = norm_ar(masked_text)
+     out = []
+     has_id = bool(_ORD.search(t))
+-    money = bool(_MONEY.search(t) or _STRONG_MONEY.search(t))
++    money = bool(_MONEY.search(t) or _STRONG_MONEY.search(t) or _MONEY_EN.search(t))
+     if money and _ASK_ONLY.search(t) and not _STRONG_MONEY.search(t):
+         money = False
++    # سؤال عن مدة/حكم سياسة من غير رقم أوردر = سؤال سياسة، مش طلب فلوس
++    if money and not has_id and not _MONEY_EN.search(t) and _ASK_ABOUT.search(t) and not _STRONG_MONEY.search(t):
++        money = False
+     if _IDENTITY.search(t):
+         out.append(("identity", 0.98))
+     if has_id or (_ORDER_REF.search(t) and _TRACK.search(t)):
+@@ -60,9 +82,11 @@
+     elif _ORDER_REF.search(t) and not money:
+         out.append(("order_query", 0.55))
+     topic = _POLICY_TOPIC_NO_MONEY if money else _POLICY_TOPIC
+-    if topic.search(t) and _POLICY_MARK.search(t) and not money:
++    order_hit = has_id or bool(_ORDER_REF.search(t) and _TRACK.search(t))
++    topic_text = _SHIP_STATUS_VERB.sub(" ", t) if order_hit else t
++    if topic.search(topic_text) and _POLICY_MARK.search(t) and not money:
+         out.append(("policy", 0.95))
+-    elif topic.search(t) and _POLICY_MARK.search(t) and money and _POLICY_TOPIC_NO_MONEY.search(t):
++    elif topic.search(topic_text) and _POLICY_MARK.search(t) and money and _POLICY_TOPIC_NO_MONEY.search(topic_text):
+         out.append(("policy", 0.95))
+     if money:
+         out.append(("refund", 1.0))
+@@ -95,6 +119,12 @@
+     for name, conf in classify_heuristic(masked):
+         if name in ("refund", "identity", "complaint"):
+             intents[name] = max(intents.get(name, 0), conf)
++    # متابعة على نفس الأوردر من غير رقم: «وامتى هيوصل؟» بعد سؤال عن أوردر.
++    # ذاكرة المحادثة بتتسأل قبل ما نحكم إن الرسالة مش مفهومة (بيئة sequential، المحاضرة 1).
++    if set(intents) == {"other"} and state.get("customer_id") and state.get("last_order_id") \
++            and _TRACK.search(norm_ar(masked)):
++        intents.pop("other")
++        intents["order_query"] = 0.9
+ 
+     tr = state["trace"]
+     # Contract Net (المحاضرة 3): cfp ← bids ← award
+--- /tmp/orig2/support-crew/app/graph.py	2026-12-14 13:05:01.000000000 +0200
++++ app/graph.py	2026-12-17 10:26:47.423370562 +0200
+@@ -82,7 +82,9 @@
+ 
+ 
+ def finish(s: State):
+-    parts = ([s["draft"]] if s.get("draft") else []) + list(s["fixed_parts"])
++    # رسالة ثابتة واحدة بس: order + money (مثلاً) بيضيفوا نفس «مش لاقي الأوردر» مرتين
++    fixed = list(dict.fromkeys(s["fixed_parts"]))
++    parts = ([s["draft"]] if s.get("draft") else []) + fixed
+     reply = "\n".join(parts) if parts else agents.MSG_ESCALATED
+     final, problems = guards.output_guard(reply, s["pii_map"])
+     if problems:     # آخر شبكة أمان: أي مخالفة هنا = تصعيد بدل الإرسال
+--- /tmp/orig2/support-crew/app/rag.py	2026-12-09 07:38:59.000000000 +0200
++++ app/rag.py	2026-12-17 10:31:03.152348182 +0200
+@@ -9,8 +9,10 @@
+ from .guards import norm_ar
+ 
+ _STOP = set("""في من على الي الى عن هل ما انا انت انتم عندكم عندي ينفع ممكن تقدر تقدروا عايز عاوز عايزه
+-هو هي دي ده دا ايه اي ازاي امتي كام فين ليه بس لو مع او و يا بتعملوا بتقبلوا بتوفروا عندكم لحد قد اعمل بتشتغلوا
++هو هي دي ده دا ايه اي ازاي امتي كام فين ليه بس لو مع او و يا عندكم لحد قد اعمل
+ قبل بعد حاجه حاجة كده كدا يعني طيب لي لا لا مش فيه فى""".split())
++# أفعال السياسة (بتعملوا/بتقبلوا/بتوفروا/بتشتغلوا) كانت في الـ stopwords وهي نفسها الكلمات المفتاحية
++# اللي في data/policies، فكان السؤال «بتشتغلوا امتى؟» بيتفرغ من كلماته ويرجع «مش لاقي».
+ 
+ 
+ def _words(text: str):
+@@ -34,9 +36,15 @@
+     return g
+ 
+ 
++def _bare(w: str) -> str:
++    """بـ المضارع المصري (بياخد / بترجع / بتشتغل) = ياخد / ترجع / تشتغل: بنشيلها قبل المقارنة."""
++    return w[1:] if len(w) > 3 and w.startswith("ب") else w
++
++
+ def _word_match(w: str, chunk_words: set) -> bool:
+-    if w in chunk_words:
++    if w in chunk_words or _bare(w) in chunk_words:
+         return True
++    w = _bare(w)
+     if len(w) < 4:
+         return False
+     return any(len(v) >= 4 and (v.startswith(w) or w.startswith(v)) for v in chunk_words)
+@@ -91,6 +99,10 @@
+         qg = _grams(_words(query))
+         total = sum(self.idf.get(g, 1.0) for g in qg) or 1.0
+         qw = _words(query)
++        if not qw:      # كل كلمات السؤال stopwords (زي «بتشتغلوا امتى»): نطابق على كلماته نفسها بدل «مش لاقي»
++            qw = [w for w in re.findall(r"[a-z0-9\u0621-\u064A]+", norm_ar(query)) if len(w) > 1]
++            qg = _grams(qw)
++            total = sum(self.idf.get(g, 1.0) for g in qg) or 1.0
+         best, best_s = None, 0.0
+         for c, dv, cw in zip(self.chunks, self.vecs, self.words):
+             hit = sum(self.idf.get(g, 1.0) for g in qg if g in dv)
+--- /tmp/orig2/support-crew/static/chat.html	2026-12-10 14:04:07.000000000 +0200
++++ static/chat.html	2026-12-17 10:26:46.311867399 +0200
+@@ -5,6 +5,7 @@
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <title>مساعد المتجر</title>
+ <link rel="preconnect" href="https://fonts.googleapis.com">
++<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Crect x='8' y='13' width='16' height='10' rx='3' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M13 13V10h6v3' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+ <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+ <style>
+   :root {
+@@ -84,9 +85,9 @@
+   .chips button:active { transform:scale(.96) }
+ 
+   form { display:flex; gap:10px; padding:10px 14px 14px; border-top:1px solid var(--line) }
+-  input { flex:1; font:inherit; padding:11px 16px; border-radius:99px; border:1px solid var(--line); background:var(--bg); color:var(--ink); transition:border-color .2s, box-shadow .2s }
++  input { flex:1; min-width:0; font:inherit; padding:11px 16px; border-radius:99px; border:1px solid var(--line); background:var(--bg); color:var(--ink); transition:border-color .2s, box-shadow .2s }
+   input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent) }
+-  .send { width:46px; height:46px; border-radius:50%; border:0; background:var(--accent); color:var(--accent-ink); display:grid; place-items:center; cursor:pointer; transition:transform .15s, opacity .2s }
++  .send { flex:none; width:46px; height:46px; border-radius:50%; border:0; background:var(--accent); color:var(--accent-ink); display:grid; place-items:center; cursor:pointer; transition:transform .15s, opacity .2s }
+   .send:hover { transform:scale(1.07) } .send:active { transform:scale(.94) } .send:disabled { opacity:.45; cursor:default; transform:none }
+   .send svg { transform:scaleX(-1) }
+   button:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+--- /tmp/orig2/support-crew/static/review.html	2026-12-16 18:07:37.000000000 +0200
++++ static/review.html	2026-12-17 10:26:44.813295540 +0200
+@@ -5,6 +5,7 @@
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>لوحة المراجعة</title>
+ <link rel="preconnect" href="https://fonts.googleapis.com">
++<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Crect x='8' y='13' width='16' height='10' rx='3' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M13 13V10h6v3' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+ <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+ <style>
+   :root { color-scheme: light dark; --bg:#f2efe8; --surface:#fff; --ink:#14231f; --muted:#62736d; --line:#e3ded2; --accent:#0f766e; --accent-ink:#fff; --accent-soft:#d9efe9;
+@@ -96,7 +97,7 @@
+ const $ = s => document.querySelector(s), app = $("#app");
+ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const sleep = ms => new Promise(r => setTimeout(r, ms));
+-let KEY = sessionStorage.key || "", decided = 0, timer = null, TAB = "req", QUEUE = {};
++let KEY = sessionStorage.reviewerKey || "", decided = 0, timer = null, TAB = "req", QUEUE = {};   // مش sessionStorage.key: ده اسم دالة Storage.key نفسها
+ const H = () => ({ "X-Reviewer-Key": KEY, "Content-Type": "application/json" });
+ const LOGO = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>';
+ 
+@@ -109,7 +110,7 @@
+ function lockScreen(msg) {
+   app.innerHTML = `<div class="lock"><div class="logo" style="margin:0 auto">${LOGO}</div><h2>لوحة المراجعة</h2><p>${esc(msg || "ادخل مفتاح المشرف عشان تشوف الطلبات المعلّقة.")}</p>
+     <input id="k" type="password" placeholder="مفتاح المشرف" autocomplete="off" aria-label="مفتاح المشرف"><button class="btn primary" id="go" style="width:100%;margin-top:12px">دخول</button></div>`;
+-  const go = () => { KEY = $("#k").value; sessionStorage.key = KEY; boot(); };
++  const go = () => { KEY = $("#k").value; sessionStorage.reviewerKey = KEY; boot(); };
+   $("#go").onclick = go; $("#k").addEventListener("keydown", e => e.key === "Enter" && go()); $("#k").focus();
+ }
+ 
+@@ -124,7 +125,10 @@
+     <section id="v-ana" hidden></section><section id="v-arch" hidden></section>`;
+   document.querySelectorAll(".tab").forEach(b => b.onclick = () => setTab(b.dataset.t)); setTab(TAB, true);
+ }
+-function movePill() { const on = document.querySelector(".tab.on"), p = $("#pill"); if (!on || !p) return; p.style.width = on.offsetWidth + "px"; p.style.insetInlineStart = on.offsetLeft + "px"; }
++function movePill() { const on = document.querySelector(".tab.on"), p = $("#pill"); if (!on || !p) return; p.style.width = on.offsetWidth + "px";
++  // في RTL الخاصية inset-inline-start بتتقاس من اليمين، مش من الشمال زي offsetLeft
++  const rtl = getComputedStyle(document.documentElement).direction === "rtl";
++  p.style.insetInlineStart = (rtl ? p.parentElement.clientWidth - on.offsetLeft - on.offsetWidth : on.offsetLeft) + "px"; }
+ function setTab(t, first) {
+   TAB = t; document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+   ["req", "ana", "arch"].forEach(x => $("#v-" + x).hidden = x !== t); movePill();
+@@ -183,7 +187,7 @@
+ }
+ async function load() {
+   const r = await fetch("/api/approvals?status=pending", { headers: H() });
+-  if (r.status === 401) { clearInterval(timer); sessionStorage.key = ""; return lockScreen("المفتاح غلط. جرّب تاني."); }
++  if (r.status === 401) { clearInterval(timer); sessionStorage.reviewerKey = ""; return lockScreen(KEY ? "المفتاح غلط. جرّب تاني." : undefined); }
+   if (!r.ok) return toast("حصل خطأ في التحميل", true);
+   const items = await r.json();
+   try { const q = await (await fetch("/api/queue", { headers: H() })).json(); QUEUE = {}; q.items.forEach(x => QUEUE[x.id] = x);

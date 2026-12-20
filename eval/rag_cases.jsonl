@@ -1,0 +1,70 @@
+{"q": "كام مدة التوصيل للقاهرة", "answerable": true, "chunk": "shipping:56"}
+{"q": "الشحن بيوصل المنصورة في كام يوم", "answerable": true, "chunk": "shipping:57"}
+{"q": "مصاريف الشحن كام", "answerable": true, "chunk": "shipping:59"}
+{"q": "الشحن ببلاش فوق كام", "answerable": true, "chunk": "shipping:60"}
+{"q": "بتشحنوا مع مين", "answerable": true, "chunk": "shipping:61"}
+{"q": "إزاي أتابع الشحنة", "answerable": true, "chunk": "shipping:62"}
+{"q": "الشحنة اتأخرت أعمل إيه", "answerable": true, "chunk": "shipping:63"}
+{"q": "أغير عنوان التوصيل", "answerable": true, "chunk": "shipping:64"}
+{"q": "لو محدش استلم الشحنة", "answerable": true, "chunk": "shipping:65"}
+{"q": "أستلم من الفرع", "answerable": true, "chunk": "shipping:66"}
+{"q": "بتشحنوا بره مصر", "answerable": true, "chunk": "shipping:67"}
+{"q": "مدة الإرجاع كام", "answerable": true, "chunk": "returns:44"}
+{"q": "شروط الإرجاع إيه", "answerable": true, "chunk": "returns:45"}
+{"q": "إيه اللي مبيترجعش", "answerable": true, "chunk": "returns:46"}
+{"q": "الفلوس بترجع إمتى", "answerable": true, "chunk": "returns:47"}
+{"q": "مصاريف الإرجاع مين بيدفعها", "answerable": true, "chunk": "returns:48"}
+{"q": "الاستبدال ينفع", "answerable": true, "chunk": "returns:49"}
+{"q": "المنتج وصل مكسور", "answerable": true, "chunk": "returns:50"}
+{"q": "وصلني منتج غلط", "answerable": true, "chunk": "returns:51"}
+{"q": "أرجع بعد المدة", "answerable": true, "chunk": "returns:52"}
+{"q": "أرجع جزء من الأوردر", "answerable": true, "chunk": "returns:53"}
+{"q": "حالة طلب الإرجاع", "answerable": true, "chunk": "returns:54"}
+{"q": "الاسترداد كاش", "answerable": true, "chunk": "returns:55"}
+{"q": "طرق الدفع المتاحة", "answerable": true, "chunk": "payment:18"}
+{"q": "الدفع بالكارت آمن", "answerable": true, "chunk": "payment:19"}
+{"q": "التقسيط متاح", "answerable": true, "chunk": "payment:20"}
+{"q": "الدفع عند الاستلام لحد كام", "answerable": true, "chunk": "payment:21"}
+{"q": "الأسعار فيها ضريبة", "answerable": true, "chunk": "payment:22"}
+{"q": "فيه رسوم خدمة", "answerable": true, "chunk": "payment:23"}
+{"q": "الكوبونات", "answerable": true, "chunk": "payment:24"}
+{"q": "ضمان الأجهزة كام شهر", "answerable": true, "chunk": "warranty:76"}
+{"q": "ضمان اللابتوب", "answerable": true, "chunk": "warranty:78"}
+{"q": "الضمان بيغطي إيه", "answerable": true, "chunk": "warranty:79"}
+{"q": "الصيانة بتاخد قد إيه", "answerable": true, "chunk": "warranty:80"}
+{"q": "استبدال عيب الصناعة", "answerable": true, "chunk": "warranty:81"}
+{"q": "ضمان الإكسسوارات", "answerable": true, "chunk": "warranty:82"}
+{"q": "ضمان البطارية", "answerable": true, "chunk": "warranty:84"}
+{"q": "ربط الحساب إزاي", "answerable": true, "chunk": "account:0"}
+{"q": "كام محاولة ربط", "answerable": true, "chunk": "account:1"}
+{"q": "الخصوصية والبيانات", "answerable": true, "chunk": "account:2"}
+{"q": "حذف الحساب", "answerable": true, "chunk": "account:3"}
+{"q": "مواعيد خدمة العملاء", "answerable": true, "chunk": "support:68"}
+{"q": "بتشتغلوا الجمعة", "answerable": true, "chunk": "support:69"}
+{"q": "زمن الرد", "answerable": true, "chunk": "support:70"}
+{"q": "الشكاوى بتتراجع إمتى", "answerable": true, "chunk": "support:72"}
+{"q": "كوبون الترحيب", "answerable": true, "chunk": "promotions:36"}
+{"q": "أقصى خصم كام", "answerable": true, "chunk": "promotions:37"}
+{"q": "ينفع أجمع عرضين", "answerable": true, "chunk": "promotions:38"}
+{"q": "إلغاء الأوردر قبل الشحن", "answerable": true, "chunk": "cancellation:10"}
+{"q": "أعدل الأوردر", "answerable": true, "chunk": "cancellation:12"}
+{"q": "هل بتبيعوا يخوت", "answerable": false, "chunk": null}
+{"q": "عندكم تأمين صحي", "answerable": false, "chunk": null}
+{"q": "بتقبلوا تحويلات من باي بال", "answerable": false, "chunk": null}
+{"q": "فيه فرع في الرياض", "answerable": false, "chunk": null}
+{"q": "بتعملوا توصيل في نفس اليوم", "answerable": false, "chunk": null}
+{"q": "عندكم خدمة تغليف هدايا", "answerable": false, "chunk": null}
+{"q": "مين المورد بتاعكم", "answerable": false, "chunk": null}
+{"q": "الراتب كام", "answerable": false, "chunk": null}
+{"q": "بتدربوا طلبة", "answerable": false, "chunk": null}
+{"q": "عندكم قطع غيار موتوسيكلات", "answerable": false, "chunk": null}
+{"q": "هل بتشتروا مستعمل", "answerable": true, "chunk": "products:32"}
+{"q": "إيه مواصفات الشاشة", "answerable": false, "chunk": null}
+{"q": "اللون المتاح إيه", "answerable": false, "chunk": null}
+{"q": "بتوصلوا للسودان", "answerable": false, "chunk": null}
+{"q": "عندكم بطاقات خصم للشركات", "answerable": false, "chunk": null}
+{"q": "بتقبلوا دفع عند الاستلام في السودان", "answerable": false, "chunk": null}
+{"q": "فيه عروض على الثلاجات", "answerable": false, "chunk": null}
+{"q": "بتوفروا تركيب مكيفات", "answerable": false, "chunk": null}
+{"q": "عندكم خدمة استبدال بطارية في البيت", "answerable": false, "chunk": null}
+{"q": "إيه أسعار الشحن للخارج", "answerable": false, "chunk": null}

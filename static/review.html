@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة المراجعة</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --panel:#fff; --ink:#111827; --muted:#5b6474; --line:#e3e7f0; --brand:#1f6feb;
+    --ok:#0f9d58; --warn:#b26a00; --bad:#c62828; --shadow:0 8px 24px rgba(16,24,40,.07);
+  }
+  html[data-theme="dark"]{--bg:#0a0e16;--panel:#121826;--ink:#eef2f9;--muted:#9aa4b8;--line:#22304a;--brand:#4c8dff;--shadow:0 8px 24px rgba(0,0,0,.5)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,sans-serif}
+  header{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+  header h1{font-size:16px;margin:0}
+  .spacer{flex:1}
+  .icon-btn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:7px 10px;cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px}
+  .gate{max-width:420px;margin:12vh auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+  .gate h2{margin:0 0 6px;font-size:18px}
+  .gate p{margin:0 0 14px;color:var(--muted);font-size:13px}
+  .gate input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit}
+  .gate button{margin-top:10px;width:100%;padding:10px;border:0;border-radius:10px;background:var(--brand);color:#fff;font-weight:700;cursor:pointer}
+  .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .tab{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;font-size:14px}
+  .tab[aria-selected="true"]{background:var(--brand);color:#fff;border-color:transparent}
+  .grid{display:grid;gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);
+        animation:rise .22s ease-out both}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .amount{font-size:26px;font-weight:800;letter-spacing:.5px}
+  .badge{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .badge.deep{color:var(--bad);border-color:var(--bad)}
+  .badge.fast{color:var(--ok);border-color:var(--ok)}
+  .badge.audit{color:var(--warn);border-color:var(--warn)}
+  .badge.slot{background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand);border-color:var(--brand)}
+  .quote{background:color-mix(in srgb,var(--brand) 7%,transparent);padding:9px 12px;border-radius:10px;font-size:13px;margin:10px 0}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .actions input{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit;width:120px}
+  .btn{border:1px solid var(--line);background:transparent;color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer;font-weight:600}
+  .btn.primary{background:var(--ok);color:#fff;border-color:transparent}
+  .btn.danger{background:var(--bad);color:#fff;border-color:transparent}
+  .btn.ghost{font-weight:500}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  details{margin-top:10px;font-size:13px}
+  summary{cursor:pointer;color:var(--brand)}
+  .tl{list-style:none;margin:8px 0 0;padding:0;border-inline-start:2px solid var(--line)}
+  .tl li{padding:4px 10px;position:relative}
+  .tl li::before{content:"";position:absolute;inset-inline-start:-5px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--brand)}
+  .tl code{font-size:11px;color:var(--muted)}
+  .stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:6px}
+  .bar > i{display:block;height:100%;background:var(--brand);width:0;transition:width .5s ease}
+  .empty,.error{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+  .error{color:var(--bad);border-color:var(--bad)}
+  .toasts{position:fixed;inset-block-start:16px;inset-inline-start:16px;display:flex;flex-direction:column;gap:8px;z-index:50}
+  .toast{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:var(--shadow);font-size:13px;animation:rise .2s ease-out both}
+  .toast.ok{border-color:var(--ok)}.toast.bad{border-color:var(--bad)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>لوحة المراجعة</h1>
+  <span class="badge" id="clock" aria-live="off"></span>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="theme" aria-label="تبديل الوضع الليلي">الوضع الليلي</button>
+  <button class="icon-btn" id="lock" title="قفل اللوحة">قفل</button>
+</header>
+
+<section class="gate" id="gate">
+  <h2>دخول المشرف</h2>
+  <p>مفتاح المراجعة بيتحفظ في المتصفح بس. لو مش معاك، خده من مسؤول النظام.</p>
+  <label class="sr" for="key">مفتاح المراجعة</label>
+  <input id="key" type="password" placeholder="X-Reviewer-Key" autocomplete="current-password">
+  <button id="enter">دخول</button>
+</section>
+
+<div class="wrap" id="app" hidden>
+  <div class="tabs" role="tablist" aria-label="أقسام اللوحة">
+    <button class="tab" role="tab" id="tab-req" aria-selected="true" aria-controls="panel-req">الطلبات</button>
+    <button class="tab" role="tab" id="tab-ana" aria-selected="false" aria-controls="panel-ana">التحليلات</button>
+    <button class="tab" role="tab" id="tab-arc" aria-selected="false" aria-controls="panel-arc">المعمارية</button>
+  </div>
+
+  <section id="panel-req" role="tabpanel" aria-labelledby="tab-req">
+    <div class="grid" id="requests"><div class="empty">جاري التحميل…</div></div>
+  </section>
+
+  <section id="panel-ana" role="tabpanel" aria-labelledby="tab-ana" hidden>
+    <div class="grid" id="analytics"></div>
+  </section>
+
+  <section id="panel-arc" role="tabpanel" aria-labelledby="tab-arc" hidden>
+    <div class="grid" id="arch"></div>
+  </section>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const hashKey = location.hash.startsWith('#key=') ? decodeURIComponent(location.hash.slice(5)) : '';
+  const state = { key: localStorage.getItem('sc_key') || hashKey || '', timer: null, pending: new Map(), tab: 'req' };
+
+  document.documentElement.dataset.theme = localStorage.getItem('sc_theme') || 'light';
+  const themeBtn = $('theme');
+  const syncTheme = () => { themeBtn.textContent = document.documentElement.dataset.theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'; };
+  syncTheme();
+  $('theme').onclick = () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; localStorage.setItem('sc_theme', next); syncTheme();
+  };
+  $('lock').onclick = () => { localStorage.removeItem('sc_key'); state.key=''; location.reload(); };
+
+  function el(tag, cls, txt){ const n=document.createElement(tag); if(cls) n.className=cls; if(txt!=null) n.textContent=txt; return n; }
+  function toast(msg, kind){
+    const t = el('div','toast '+(kind||''), msg); $('toasts').appendChild(t);
+    setTimeout(()=>{ t.style.opacity='0'; setTimeout(()=>t.remove(),300); }, 3200);
+  }
+  async function api(path, opts){
+    opts = opts || {};
+    opts.headers = Object.assign({'X-Reviewer-Key': state.key}, opts.headers || {});
+    const r = await fetch(path, opts);
+    if(r.status === 401){ localStorage.removeItem('sc_key'); state.key=''; showGate('المفتاح غلط أو انتهى. ادخل تاني.'); throw new Error('401'); }
+    return r;
+  }
+  function showGate(msg){
+    $('gate').hidden = false; $('app').hidden = true;
+    if(msg) $('gate').querySelector('p').textContent = msg;
+    if(state.timer) clearInterval(state.timer);
+  }
+  function enter(){
+    state.key = $('key').value.trim();
+    if(!state.key) return;
+    localStorage.setItem('sc_key', state.key);
+    $('gate').hidden = true; $('app').hidden = false;
+    refresh();
+    state.timer = setInterval(refresh, 5000);
+  }
+  $('enter').onclick = enter;
+  $('key').addEventListener('keydown', e => { if(e.key === 'Enter') enter(); });
+
+  // tabs
+  const tabs = [['req','tab-req','panel-req'],['ana','tab-ana','panel-ana'],['arc','tab-arc','panel-arc']];
+  tabs.forEach(([id, tabId, panelId]) => {
+    $(tabId).onclick = () => {
+      state.tab = id;
+      tabs.forEach(([i, t, p]) => { $(t).setAttribute('aria-selected', String(i === id)); $(p).hidden = i !== id; });
+      if(id === 'ana') loadAnalytics();
+      if(id === 'arc') loadArch();
+    };
+  });
+
+  function countUp(node, to){
+    const start = performance.now(), dur = 600;
+    function step(t){
+      const p = Math.min(1, (t - start) / dur);
+      node.textContent = Math.round(to * (0.2 + 0.8 * p)).toLocaleString('en-US');
+      if(p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  async function refresh(){
+    if(state.tab !== 'req') return;
+    try{
+      const r = await api('/api/approvals');
+      const data = await r.json();
+      renderRequests(data.approvals || []);
+    }catch(e){ if(String(e.message) !== '401') renderError(); }
+  }
+
+  function renderError(){
+    const box = $('requests');
+    if(!box.querySelector('.card')) box.innerHTML = '<div class="error">مش قادر أجيب الطلبات. هحاول تاني تلقائي.</div>';
+  }
+
+  function renderRequests(items){
+    const box = $('requests');
+    const seen = new Set(items.map(a => String(a.id)));
+    [...box.querySelectorAll('.card[data-id]')].forEach(n => { if(!seen.has(n.dataset.id)) n.remove(); });
+    const empty = box.querySelector('.empty'); if(empty) empty.remove();
+    if(!items.length && !box.querySelector('.card')){
+      box.appendChild(el('div','empty','مفيش طلبات معلّقة دلوقتي. أي طلب فلوس بيظهر هنا للمراجعة.'));
+      return;
+    }
+    items.forEach(a => {
+      const id = String(a.id);
+      let card = box.querySelector('.card[data-id="' + id + '"]');
+      if(!card){ card = buildCard(a); box.appendChild(card); }
+      updateCard(card, a);
+    });
+  }
+
+  function buildCard(a){
+    const card = el('article','card'); card.dataset.id = String(a.id);
+    const head = el('div','row');
+    const amount = el('div','amount','0'); amount.dataset.role = 'amount';
+    const kind = el('span','badge'); kind.dataset.role='kind';
+    const risk = el('span','badge'); risk.dataset.role='risk';
+    const slot = el('span','badge slot'); slot.dataset.role='slot'; slot.textContent='مقعد مراجعة (VCG)';
+    const order = el('span','badge'); order.dataset.role='order';
+    head.append(amount, kind, risk, order, slot);
+    card.appendChild(head);
+
+    const quote = el('div','quote'); quote.dataset.role='quote'; quote.setAttribute('dir','auto');
+    card.appendChild(quote);
+    const ctx = el('div','state'); ctx.dataset.role='ctx'; card.appendChild(ctx);
+
+    const actions = el('div','actions');
+    const amountInput = el('input'); amountInput.type='number'; amountInput.min='1'; amountInput.placeholder='تعديل المبلغ';
+    amountInput.dataset.role='amount-input';
+    const approve = el('button','btn primary','موافقة'); approve.dataset.act='approve';
+    const reject = el('button','btn danger','رفض'); reject.dataset.act='reject';
+    const reason = el('input'); reason.placeholder='سبب الرفض'; reason.dataset.role='reason';
+    actions.append(approve, amountInput, reject, reason);
+    card.appendChild(actions);
+
+    const details = el('details');
+    const summary = el('summary','','تتبع القرار الكامل (Contract Net · BDI · Critic)');
+    const list = el('ul','tl'); list.dataset.role='trace';
+    details.append(summary, list); card.appendChild(details);
+
+    approve.onclick = () => decide(a.id, 'approve', card);
+    reject.onclick = () => decide(a.id, 'reject', card);
+    details.addEventListener('toggle', () => { if(details.open) loadTrace(card, a.conv_id); });
+    loadContext(card, a.conv_id);
+    return card;
+  }
+
+  function updateCard(card, a){
+    const amountNode = card.querySelector('[data-role="amount"]');
+    if(amountNode.dataset.v !== String(a.amount)){
+      amountNode.dataset.v = String(a.amount || 0);
+      countUp(amountNode, Number(a.amount || 0));
+    }
+    card.querySelector('[data-role="kind"]').textContent = a.kind === 'refund' ? 'استرجاع' : 'خصم';
+    card.querySelector('[data-role="order"]').textContent = a.order_id || '';
+    const riskNode = card.querySelector('[data-role="risk"]');
+    if(a.risk){
+      riskNode.className = 'badge ' + (a.risk.audit ? 'audit' : a.risk.level);
+      riskNode.textContent = a.risk.audit ? 'تدقيق عشوائي' : (a.risk.level === 'deep' ? 'تحقق عميق' : 'مسار سريع');
+      riskNode.title = a.risk.note || '';
+    }
+    card.querySelector('[data-role="quote"]').textContent = (a.proposal ? JSON.parse(a.proposal).order_id : '') +
+      ' — طلب ' + (a.kind === 'refund' ? 'استرجاع' : 'خصم') + ' محتاج موافقة بشرية قبل أي تنفيذ.';
+    const input = card.querySelector('[data-role="amount-input"]');
+    if(input && !input.value) input.placeholder = 'تعديل المبلغ (' + (a.amount || 0) + ')';
+  }
+
+  async function decide(id, decision, card){
+    const input = card.querySelector('[data-role="amount-input"]');
+    const reason = card.querySelector('[data-role="reason"]');
+    const body = { decision: decision, reason: reason.value || '', reviewer: 'reviewer' };
+    if(decision === 'approve' && input.value) body.amount = Number(input.value);
+    [...card.querySelectorAll('button')].forEach(b => b.disabled = true);
+    try{
+      const r = await api('/api/approvals/' + id + '/decide', {
+        method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+      });
+      if(!r.ok){
+        const err = await r.json().catch(()=>({detail:'خطأ'}));
+        toast('مش اتنفذ: ' + (err.detail || r.status), 'bad');
+        [...card.querySelectorAll('button')].forEach(b => b.disabled = false);
+        return;
+      }
+      const res = await r.json();
+      toast(decision === 'approve' ? 'اتوافق عليه واتنفذ' : 'اترفض', 'ok');
+      card.style.opacity = '.4';
+      setTimeout(() => { card.remove(); refresh(); }, 700);
+    }catch(e){ toast('فشل الاتصال', 'bad'); [...card.querySelectorAll('button')].forEach(b => b.disabled = false); }
+  }
+
+  async function loadContext(card, convId){
+    const node = card.querySelector('[data-role="ctx"]');
+    if(!convId || !node) return;
+    try{
+      const r = await api('/api/traces/' + encodeURIComponent(convId));
+      const d = await r.json();
+      const sup = (d.spans || []).find(s => s.name === 'supervisor');
+      const guard = (d.spans || []).find(s => s.name === 'input_guard');
+      const parts = [];
+      if(guard && guard.masked_text) parts.push('رسالة العميل: ' + guard.masked_text);
+      if(sup && sup.intents) parts.push('النوايا: ' + Object.keys(sup.intents).join(' · '));
+      node.textContent = parts.join('  |  ');
+    }catch(e){ /* الـ trace اختياري */ }
+  }
+
+  async function loadTrace(card, convId){
+    const list = card.querySelector('[data-role="trace"]');
+    if(!convId){ list.innerHTML = '<li>مفيش trace للمحادثة دي</li>'; return; }
+    list.innerHTML = '<li>جاري التحميل…</li>';
+    try{
+      const r = await api('/api/traces/' + encodeURIComponent(convId));
+      const data = await r.json();
+      list.innerHTML = '';
+      (data.spans || []).forEach(s => {
+        const li = el('li');
+        const label = s.name === 'acl'
+          ? (s.performative + ': ' + s.sender + ' → ' + s.receiver)
+          : s.name + (s.result ? ' · ' + s.result : '') + (s.source ? ' · ' + s.source : '');
+        li.appendChild(el('span', '', label));
+        li.appendChild(el('code', '', ' ' + (s.t != null ? s.t + 's' : '')));
+        list.appendChild(li);
+      });
+      if(!list.children.length) list.innerHTML = '<li>مفيش spans</li>';
+    }catch(e){ list.innerHTML = '<li>تعذر تحميل الـ trace</li>'; }
+  }
+
+  async function loadAnalytics(){
+    const box = $('analytics'); box.innerHTML = '<div class="empty">جاري التحميل…</div>';
+    try{
+      const r = await api('/api/analytics');
+      const a = await r.json();
+      box.innerHTML = '';
+      const cards = [];
+      const mk = (title, rows) => {
+        const c = el('div','card'); c.appendChild(el('h3','',title));
+        rows.forEach(([k,v]) => {
+          const row = el('div','stat'); row.append(el('span','',k), el('strong','', String(v)));
+          c.appendChild(row);
+        });
+        cards.push(c);
+      };
+      mk('المحادثات', [['عدد المحادثات', a.conversations ?? '—'],
+                       ['نسبة الأتمتة', a.automation_rate != null ? (a.automation_rate*100).toFixed(0)+'%' : '—'],
+                       ['حقن أوامر اتمنع', a.injection_blocked ?? 0],
+                       ['ردود احتياطية', (a.fallback_rate != null ? (a.fallback_rate*100).toFixed(0)+'%' : '—')]]);
+      mk('الموافقات', [['نسبة الموافقة', a.approval_rate != null ? (a.approval_rate*100).toFixed(0)+'%' : '—'],
+                       ['معلّق', (a.approvals||{}).pending || 0],
+                       ['اتنفذ', (a.approvals||{}).executed || 0],
+                       ['مرفوض', (a.approvals||{}).rejected || 0]]);
+      mk('الجودة', [['متوسط تقييم الـ Critic', a.avg_critic ?? '—'],
+                     ['متوسط زمن الرد', (a.avg_latency_s ?? '—') + ' ث'],
+                     ['إجمالي المسترجع', (a.refunded_total ?? 0) + ' جنيه']]);
+      const esc = el('div','card'); esc.appendChild(el('h3','','أسباب التصعيد'));
+      Object.entries(a.escalations || {}).forEach(([k,v]) => {
+        const row = el('div','stat'); row.append(el('span','',k), el('strong','',String(v)));
+        esc.appendChild(row);
+      });
+      if(!Object.keys(a.escalations || {}).length) esc.appendChild(el('div','empty','مفيش تصعيدات'));
+      cards.push(esc);
+
+      const intents = el('div','card'); intents.appendChild(el('h3','','توزيع النوايا'));
+      const total = Object.values(a.intents || {}).reduce((x,y)=>x+y,0) || 1;
+      Object.entries(a.intents || {}).forEach(([k,v]) => {
+        const row = el('div','stat'); row.append(el('span','',k), el('strong','',String(v)));
+        intents.appendChild(row);
+        const bar = el('div','bar'); const fill = el('i'); fill.style.width = (100*v/total)+'%';
+        bar.appendChild(fill); intents.appendChild(bar);
+      });
+      if(!Object.keys(a.intents || {}).length) intents.appendChild(el('div','empty','مفيش بيانات'));
+      cards.push(intents);
+      cards.forEach(c => box.appendChild(c));
+    }catch(e){ box.innerHTML = '<div class="error">تعذر تحميل التحليلات</div>'; }
+  }
+
+  function loadArch(){
+    const box = $('arch');
+    box.innerHTML = '';
+    const c = el('div','card');
+    c.appendChild(el('h3','','المسار'));
+    const steps = ['Input Guard (كود): PII + حقن أوامر','Supervisor: BDI + Contract Net (cfp → bids → award)',
+      'Order / Policy / Money / Identity / Escalation','Reply Writer: حقائق + placeholders',
+      'Critic: فحص حتمي + موديل مختلف','Output Guard → العميل'];
+    const ul = el('ul','tl');
+    steps.forEach(s => ul.appendChild(el('li','',s)));
+    c.appendChild(ul);
+    box.appendChild(c);
+    const c2 = el('div','card');
+    c2.appendChild(el('h3','','مفاهيم المادة'));
+    const map = [['Reactive / Executive / Deliberative','guards · graph · LLM'],
+                 ['Contract Net + FIPA-ACL','contract_net.py + trace'],
+                 ['لعبة الفحص (f̂ ≥ c/L)','learning.py'],
+                 ['VCG لمقاعد المراجعة','mech.py'],
+                 ['Adjustable autonomy (HITL)','approvals.py']];
+    map.forEach(([k,v]) => { const r = el('div','stat'); r.append(el('span','',k), el('strong','',v)); c2.appendChild(r); });
+    box.appendChild(c2);
+  }
+
+  setInterval(() => { $('clock').textContent = new Date().toLocaleTimeString('ar-EG'); }, 1000);
+
+  if(state.key){ $('gate').hidden = true; $('app').hidden = false; refresh(); state.timer = setInterval(refresh, 5000); }
+})();
+</script>
+</body>
+</html>

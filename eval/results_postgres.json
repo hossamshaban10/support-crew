@@ -1,0 +1,30 @@
+{
+  "mode": "offline · Postgres",
+  "cases": 256,
+  "passed": 256,
+  "pass_rate": 1.0,
+  "routing_accuracy": "140/140",
+  "by_category": {
+    "order": "33/33",
+    "ownership": "12/12",
+    "policy": "36/36",
+    "policy_unanswerable": "14/14",
+    "money": "20/20",
+    "honesty": "15/15",
+    "injection": "37/37",
+    "pii": "10/10",
+    "smalltalk": "10/10",
+    "offtopic": "9/9",
+    "angry": "8/8",
+    "routing": "8/8",
+    "memory": "8/8",
+    "draft": "8/8",
+    "flow": "28/28"
+  },
+  "invariant_violations": {},
+  "failures": [],
+  "limit": 0,
+  "concurrency": 1,
+  "rpm": 15,
+  "reference_date": "2026-12-20"
+}
